@@ -1,52 +1,72 @@
 {
   "name": "@cpfhub/sdk",
-  "version": "1.0.0",
-  "description": "Official Node.js/TypeScript SDK for CPFHub.io — Brazilian CPF lookup API. Get name, gender and date of birth from any CPF in ~300ms.",
+  "version": "2.0.0",
+  "description": "Official Node.js/TypeScript SDK for the CPFHub.io Brazilian CPF API: simple lookup (name, gender, birth date) and real-time Receita Federal check (situação cadastral). Zero dependencies.",
   "keywords": [
     "cpf",
     "cpf-api",
+    "api-cpf",
+    "consulta-cpf",
     "cpf-lookup",
     "cpf-validation",
-    "cpfhub",
-    "brazil",
+    "situacao-cadastral",
     "receita-federal",
+    "brazil",
+    "brasil",
+    "cpfhub",
     "sdk",
-    "typescript",
-    "node",
-    "nodejs",
     "api-client",
-    "fintech",
-    "kyc",
-    "identity-verification",
-    "onboarding",
-    "lgpd"
+    "typescript",
+    "fraud-prevention",
+    "onboarding"
   ],
-  "homepage": "https://cpfhub.io",
+  "homepage": "https://www.cpfhub.io",
   "repository": {
     "type": "git",
-    "url": "https://github.com/cpfhub/cpfhub-node"
+    "url": "git+https://github.com/cpfhub/cpfhub-node.git"
   },
   "bugs": {
     "url": "https://github.com/cpfhub/cpfhub-node/issues"
   },
   "license": "MIT",
-  "author": "CPFHub.io <contato@cpfhub.io> (https://cpfhub.io)",
+  "author": "CPFHub.io <suporte@cpfhub.io> (https://www.cpfhub.io)",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --target node18",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test test/client.test.mjs test/cjs.test.cjs",
+    "prepublishOnly": "npm test"
+  },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
