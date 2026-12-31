@@ -23,10 +23,10 @@
   "homepage": "https://www.cpfhub.io",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cpfhub/cpfhub-node.git"
+    "url": "git+https://github.com/CPFHub-io/cpfhub-node.git"
   },
   "bugs": {
-    "url": "https://github.com/cpfhub/cpfhub-node/issues"
+    "url": "https://github.com/CPFHub-io/cpfhub-node/issues"
   },
   "license": "MIT",
   "author": "CPFHub.io <suporte@cpfhub.io> (https://www.cpfhub.io)",

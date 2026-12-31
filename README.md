@@ -3,22 +3,24 @@
 🇺🇸 English · [🇧🇷 Português](#-português)
 
 [![npm](https://img.shields.io/npm/v/@cpfhub/sdk)](https://www.npmjs.com/package/@cpfhub/sdk)
-[![CI](https://github.com/cpfhub/cpfhub-node/actions/workflows/ci.yml/badge.svg)](https://github.com/cpfhub/cpfhub-node/actions)
+[![CI](https://github.com/CPFHub-io/cpfhub-node/actions/workflows/ci.yml/badge.svg)](https://github.com/CPFHub-io/cpfhub-node/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Official TypeScript client for [CPFHub.io](https://www.cpfhub.io). Zero dependencies (native `fetch`), ESM + CJS, Node 18+, Deno, Bun and edge runtimes.
 
-- **Simple lookup** (`GET /cpf/{cpf}`): name, gender and birth date for a Brazilian CPF. About 150 ms typical (not an SLA). 1 credit per CPF found; not found is free.
-- **Real-time Receita Federal check** (`POST /cpf/realtime`): situação cadastral (registration status), death year and official proof. About 1 s typical (not an SLA). 1.5 credits, only on success.
+- **Simple lookup** (`GET /cpf/{cpf}`): name, gender and birth date for a Brazilian CPF. 1 credit per CPF found; not found is free.
+- **Real-time Receita Federal check** (`POST /cpf/realtime`): situação cadastral (registration status), death year and official proof. 1.5 credits, only on success.
 - **Bulk** (`POST /cpf/bulk`, up to 10,000 CPFs per job) and **quota** (`GET /quota`, free).
 
-**6,000+ companies · 30M+ CPFs · Free plan: 50 credits/month, no credit card**
+**10,000+ companies · 50M+ validations · Free plan: 50 credits/month, no credit card**
 
 ## Install
 
 ```bash
 npm install @cpfhub/sdk
 ```
+
+> **Version 2.0.0, documented here, is not on npm yet.** The published 1.0.0 does not work. Until the release, [call the API over HTTP](https://www.cpfhub.io/en/documentation/getting-started).
 
 ## Quick start
 
@@ -68,7 +70,7 @@ const quota = await cpfhub.quota();
 console.log(quota.plan, quota.remainingCredits);
 ```
 
-Bulk uses the simple lookup (1 credit per CPF found). Real-time has no batch: call it CPF by CPF (default limit 5/min).
+Bulk uses the simple lookup (1 credit per CPF found). This SDK has no method for the real-time batch yet: call `POST /cpf/bulk/realtime` over HTTP.
 
 ## Errors
 
@@ -117,9 +119,9 @@ Free: 50 credits/month, no card (SLA 95%). Pro: monthly credit tiers, e.g. R$ 14
 
 ## Links
 
-[Free API key](https://app.cpfhub.io) · [Docs](https://www.cpfhub.io/documentacao) · [Real-time docs](https://www.cpfhub.io/documentacao/referencia/cpf-tempo-real) · [OpenAPI](https://www.cpfhub.io/openapi.yaml) · [MCP server for AI agents](https://github.com/cpfhub/cpfhub-mcp) · [Status](https://app.cpfhub.io/status) · [Changelog](CHANGELOG.md) · suporte@cpfhub.io
+[Free API key](https://app.cpfhub.io) · [Docs](https://www.cpfhub.io/documentacao) · [Real-time docs](https://www.cpfhub.io/documentacao/referencia/cpf-tempo-real) · [OpenAPI](https://www.cpfhub.io/openapi.yaml) · [MCP server for AI agents](https://github.com/CPFHub-io/cpfhub-mcp) · [Status](https://app.cpfhub.io/status) · [Changelog](CHANGELOG.md) · suporte@cpfhub.io
 
-CPFHub does not offer CNPJ, address, mother's name, reverse (name → CPF) lookup or biometrics.
+This package covers CPF only. For CNPJ lookup and identity verification, use the [REST API](https://www.cpfhub.io/en/documentation/getting-started) with the same key.
 
 ## License
 
@@ -131,8 +133,8 @@ MIT
 
 SDK oficial em Node.js/TypeScript da [CPFHub.io](https://www.cpfhub.io), sem dependências:
 
-- **Consulta Simples** (`lookup`): nome, gênero e data de nascimento. Cerca de 150 ms (tempo típico, não é SLA). 1 crédito por CPF encontrado; não encontrado não é cobrado.
-- **Consulta em Tempo Real na Receita Federal** (`lookupRealtime`): situação cadastral, ano do óbito e comprovante. Cerca de 1 segundo (tempo típico, não é SLA). 1,5 crédito, só na resposta 200. Exige a data de nascimento.
+- **Consulta Simples** (`lookup`): nome, gênero e data de nascimento. 1 crédito por CPF encontrado; não encontrado não é cobrado.
+- **Consulta em Tempo Real na Receita Federal** (`lookupRealtime`): situação cadastral, ano do óbito e comprovante. 1,5 crédito, só na resposta 200. Exige a data de nascimento.
 - **Lote** (`bulk.submit`, até 10.000 CPFs) e **saldo** (`quota`).
 
 ```ts
