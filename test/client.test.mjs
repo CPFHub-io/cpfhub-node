@@ -148,6 +148,22 @@ test('network failure -> CPFHubConnectionError', async () => {
   await assert.rejects(c.lookup('12345678909'), CPFHubConnectionError);
 });
 
+test('redirects are not followed and become an error', async () => {
+  const f = mockFetch({ status: 302, body: {}, headers: { location: 'https://example.com/' } });
+  const c = new CPFHub({ apiKey: 'k', fetch: f });
+  await assert.rejects(c.lookup('12345678909'), (e) => e instanceof CPFHubError && e.status === 302);
+  assert.equal(f.calls[0].init.redirect, 'manual');
+});
+
+test('network errors do not expose the CPF', async () => {
+  const c = new CPFHub({ apiKey: 'k', fetch: mockFetch(new Error('failed https://api.cpfhub.io/cpf/12345678909')) });
+  await assert.rejects(c.lookup('12345678909'), (e) => {
+    assert.ok(e instanceof CPFHubConnectionError);
+    assert.ok(!`${e.stack}${e.cause ?? ''}`.includes('/cpf/12345678909'));
+    return true;
+  });
+});
+
 test('quota: GET /quota', async () => {
   const q = { plan: 'Básico', remainingCredits: 750, usedCredits: 250.5, billingStatus: 'active', userId: 'u', email: 'e@x.com' };
   const f = mockFetch({ body: { success: true, data: q } });
