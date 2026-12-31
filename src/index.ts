@@ -46,11 +46,13 @@ export interface Person {
   nameUpper: string;
   /** `M`, `F` or null when not available. */
   gender: 'M' | 'F' | null;
-  /** DD/MM/AAAA */
-  birthDate: string;
-  day: number;
-  month: number;
-  year: number;
+  /** DD/MM/AAAA, or null when not available. */
+  birthDate: string | null;
+  day: number | null;
+  month: number | null;
+  year: number | null;
+  /** Present when the birth date is not available. */
+  birthDateWarning?: 'birth_date_unavailable';
 }
 
 export type Situation =
@@ -314,7 +316,7 @@ export class CPFHub {
 
   /**
    * Consulta Simples: GET /cpf/{cpf}. Name, gender and birth date.
-   * About 150 ms typical (not an SLA). 1 credit when found; 404 (NotFoundError) is free.
+   * 1 credit when found; 404 (NotFoundError) is free.
    */
   async lookup(cpf: string, options: RequestOptions = {}): Promise<Person> {
     const digits = normalizeCpf(cpf);
@@ -328,7 +330,7 @@ export class CPFHub {
 
   /**
    * Consulta em Tempo Real at Receita Federal: POST /cpf/realtime.
-   * About 1 s typical (not an SLA); default timeout 60 s. 1.5 credits, only on HTTP 200.
+   * Default timeout 60 s. 1.5 credits, only on HTTP 200.
    * Never retried automatically: the POST is not idempotent.
    */
   async lookupRealtime(cpf: string, birthDate: string, options: RequestOptions = {}): Promise<RealtimeResult> {
@@ -415,6 +417,8 @@ export class CPFHub {
         headers,
         body: req.body !== undefined ? JSON.stringify(req.body) : undefined,
         signal: timeoutController.signal,
+        // fetch keeps custom headers on a cross-origin redirect: following one would leak x-api-key.
+        redirect: 'manual',
       });
       text = await res.text();
     } catch (err) {
@@ -428,7 +432,8 @@ export class CPFHub {
         );
       }
       if (req.signal?.aborted) throw err;
-      throw new CPFHubConnectionError(`Could not reach CPFHub API: ${(err as Error)?.message ?? err}`, 0, { cause: err });
+      // The original message may contain the URL, which has the CPF.
+      throw new CPFHubConnectionError('Could not reach the CPFHub.io API', 0);
     } finally {
       clearTimeout(timer);
       req.signal?.removeEventListener('abort', onAbort);
