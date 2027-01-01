@@ -9,7 +9,7 @@ export const VERSION = '2.0.0';
 export const DEFAULT_BASE_URL = 'https://api.cpfhub.io';
 /** Default timeout for GET /cpf/{cpf}, bulk and quota calls (ms). */
 export const DEFAULT_TIMEOUT_MS = 30_000;
-/** Default timeout for POST /cpf/realtime (ms). Receita Federal answers in about 1 s, but can take longer. */
+/** Default timeout for POST /cpf/realtime (ms). It can take tens of seconds. */
 export const DEFAULT_REALTIME_TIMEOUT_MS = 60_000;
 /** Maximum number of CPFs per POST /cpf/bulk request. */
 export const MAX_BULK_CPFS = 10_000;
@@ -142,7 +142,7 @@ export interface BulkStatus {
 }
 
 export interface BulkWaitOptions extends RequestOptions {
-  /** Poll interval in ms (default 2000). */
+  /** Poll interval in ms (default 5000). */
   intervalMs?: number;
   /** Give up after this many ms (default 600000 = 10 min). Throws CPFHubTimeoutError. */
   maxWaitMs?: number;
@@ -383,7 +383,7 @@ export class CPFHub {
   }
 
   async #bulkWait(jobId: string, options: BulkWaitOptions = {}): Promise<BulkStatus> {
-    const interval = options.intervalMs ?? 2_000;
+    const interval = options.intervalMs ?? 5_000;
     const deadline = Date.now() + (options.maxWaitMs ?? 600_000);
     for (;;) {
       const s = await this.#bulkStatus(jobId, options);

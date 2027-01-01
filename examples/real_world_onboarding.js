@@ -13,7 +13,7 @@ app.post('/api/onboarding/verify', async (req, res) => {
   if (!cpf || !birthDate) return res.status(400).json({ error: 'cpf and birthDate are required' });
 
   try {
-    // Real-time check at Receita Federal (1.5 credits, only on success; about 1 s typical).
+    // Real-time check at Receita Federal (1.5 credits, only on success).
     const r = await cpfhub.lookupRealtime(cpf, birthDate);
 
     if (r.situation !== 'REGULAR') {
